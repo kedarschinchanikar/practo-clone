@@ -34,14 +34,74 @@ Read Replicas (scale reads)
 | API Docs        | Springdoc OpenAPI 3   |
 | Containerization| Docker + Docker Compose |
 
+## Prerequisites
+
+| Tool            | Version | Download |
+|-----------------|---------|----------|
+| **Java JDK**    | 17+     | [Eclipse Temurin](https://adoptium.net/temurin/releases/) |
+| **Maven**       | 3.8+    | [Apache Maven](https://maven.apache.org/download.cgi) or `winget install Apache.Maven` |
+| **Docker Desktop** | Latest | [Docker Desktop](https://www.docker.com/products/docker-desktop/) |
+| **Git**         | Latest  | [Git](https://git-scm.com/downloads) |
+
 ## Quick Start
 
+### 1. Clone the repository
 ```bash
-# Start all infrastructure
-docker-compose up -d
+git clone https://github.com/YOUR_USERNAME/practo-clone.git
+cd practo-clone
+```
 
-# Run the application
-./mvnw spring-boot:run
+### 2. Start infrastructure (MySQL, Redis, Kafka, Elasticsearch)
+```bash
+docker compose up -d
+```
+Wait ~30-60 seconds for all services to become healthy. Verify with:
+```bash
+docker compose ps
+```
+All 4 services should show `running` / `healthy`.
+
+### 3. Build the project
+```bash
+mvn clean install -DskipTests
+```
+
+### 4. Run the application
+```bash
+mvn spring-boot:run
+```
+
+### 5. Verify it's running
+- **Swagger UI**: http://localhost:8080/swagger-ui/index.html
+- **Health Check**: http://localhost:8080/actuator/health
+
+### 6. Test with a sample API call
+
+**Register a patient:**
+```bash
+curl -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"fullName":"John Doe","email":"john@mail.com","password":"pass1234","phone":"9876543210","role":"PATIENT"}'
+```
+
+**Login:**
+```bash
+curl -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"john@mail.com","password":"pass1234"}'
+```
+Use the returned `accessToken` as `Authorization: Bearer <token>` for all protected endpoints.
+
+## Stopping & Cleanup
+
+```bash
+# Stop the Spring Boot app: Ctrl+C
+
+# Stop infrastructure (keeps data)
+docker compose down
+
+# Stop infrastructure and DELETE all data
+docker compose down -v
 ```
 
 ## Project Structure
